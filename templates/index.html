@@ -5,12 +5,13 @@
 
     <meta charset="UTF-8">
 
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
     <title>SmartSpace AI Matcher</title>
 
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static', filename='css/style.css') }}"
-    >
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
 
 </head>
 
@@ -20,35 +21,32 @@
 
     <div class="glass-card">
 
-        <h1>SmartSpace AI Matcher</h1>
+        <h1>🏢 SmartSpace AI Matcher</h1>
 
         <p class="subtitle">
-            Find the perfect workspace using AI-powered image analysis.
+            Upload office images and let AI find the best workspace match.
         </p>
 
-        <form method="POST" enctype="multipart/form-data">
+        <form method="POST"
+              enctype="multipart/form-data">
 
-            <label>Upload Office Images (Max 5)</label>
+            <label>Upload Office Images</label>
 
             <input
                 type="file"
                 name="images"
-                accept="image/*"
                 multiple
-                required
-            >
+                required>
 
-            <label>
-                Describe your ideal office
-            </label>
+            <label>Describe Your Ideal Workspace</label>
 
             <textarea
                 name="query"
-                placeholder="Bright office with natural light and plants..."
-            ></textarea>
+                placeholder="Modern Japanese office with natural light and collaborative seating"
+                required></textarea>
 
             <button type="submit">
-                Analyze Space
+                Analyze Workspace
             </button>
 
         </form>
@@ -57,23 +55,25 @@
 
         <div class="uploads">
 
-            <h3>Uploaded Images</h3>
+            <h2>Uploaded Images</h2>
 
-            {% for file in uploaded_files %}
+            <div class="gallery">
 
-            <div class="file-card">
+                {% for file in uploaded_files %}
 
-                <div>
-                    <strong>{{ file.name }}</strong>
+                <div class="image-card">
+
+                    <img
+                        src="/uploads/{{ file.saved_name }}"
+                        alt="{{ file.name }}">
+
+                    <p>{{ file.name }}</p>
+
                 </div>
 
-                <div>
-                    {{ file.size }} KB
-                </div>
+                {% endfor %}
 
             </div>
-
-            {% endfor %}
 
         </div>
 
@@ -83,9 +83,9 @@
 
         <div class="result">
 
-            <h3>Status</h3>
+            <h2>AI Analysis</h2>
 
-            <p>{{ result }}</p>
+            <pre>{{ result }}</pre>
 
         </div>
 

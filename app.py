@@ -1,9 +1,12 @@
-import os
-import uuid
-
 from flask import Flask
 from flask import render_template
 from flask import request
+from flask import send_from_directory
+
+import os
+import uuid
+
+from ai_service import analyze_office
 
 app = Flask(__name__)
 
@@ -11,66 +14,86 @@ UPLOAD_FOLDER = "uploads"
 
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+os.makedirs(
+    UPLOAD_FOLDER,
+    exist_ok=True
+)
 
 
-@app.route("/", methods=["GET", "POST"])
-def home():
+@app.route("/")
+def index():
+
+    return render_template(
+        "index.html"
+    )
+
+
+@app.route(
+    "/",
+    methods=["POST"]
+)
+def analyze():
+
+    images = request.files.getlist(
+        "images"
+    )
+
+    query = request.form.get(
+        "query"
+    )
 
     uploaded_files = []
-    result = None
 
-    if request.method == "POST":
+    for image in images:
 
-        images = request.files.getlist("images")
+        if image.filename == "":
+            continue
 
-        if len(images) > 5:
-            result = "Maximum 5 images allowed."
+        filename = (
+            str(uuid.uuid4())[:8]
+            + "_"
+            + image.filename
+        )
 
-        else:
+        filepath = os.path.join(
+            UPLOAD_FOLDER,
+            filename
+        )
 
-            for image in images:
+        image.save(filepath)
 
-                if image.filename == "":
-                    continue
+        uploaded_files.append(
+            {
+                "name": image.filename,
+                "saved_name": filename
+            }
+        )
 
-                unique_name = (
-                    str(uuid.uuid4())[:8]
-                    + "_"
-                    + image.filename
-                )
-
-                filepath = os.path.join(
-                    app.config["UPLOAD_FOLDER"],
-                    unique_name
-                )
-
-                image.save(filepath)
-
-                size_kb = round(
-                    os.path.getsize(filepath) / 1024,
-                    2
-                )
-
-                uploaded_files.append({
-                    "name": image.filename,
-                    "saved_name": unique_name,
-                    "size": size_kb
-                })
-
-            result = (
-                f"{len(uploaded_files)} image(s) uploaded successfully. "
-                "Bedrock integration coming next."
-            )
+    ai_result = analyze_office(
+        uploaded_files,
+        query
+    )
 
     return render_template(
         "index.html",
         uploaded_files=uploaded_files,
-        result=result
+        result=ai_result["analysis"]
+    )
+
+
+@app.route(
+    "/uploads/<filename>"
+)
+def uploaded_file(filename):
+
+    return send_from_directory(
+        UPLOAD_FOLDER,
+        filename
     )
 
 
 if __name__ == "__main__":
+
     app.run(
         host="0.0.0.0",
         port=5000,
